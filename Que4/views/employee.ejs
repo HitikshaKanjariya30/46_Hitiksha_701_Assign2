@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>Add Employee</h2>
+    <form action="/employee/add" method="post">
+        <input type="text" name="name" placeholder="name"><br>
+        <input type="email" name="email" placeholder="email"><br>
+        <input type="password" name="password" placeholder="password"><br>
+        <input type="number" name="basesalary" placeholder="base salary"><br><br>
+        <button type="submit">Add Employee</button>
+    </form>
+
+    <h3>Employee List</h3>
+    <table border="1">
+        <tr>
+            <th>EmpId</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Salary</th>
+            <th>Action</th>
+        </tr>
+
+        <% employees.forEach(emp =>{ %>
+            <tr>
+                <td><%= emp.empId  %></td>
+                <td><%= emp.name  %></td>
+                <td><%= emp.email  %></td>
+                <td><%= emp.salary %></td>
+                <td><a href="/employee/edit/<%= emp._id %>">Edit</a></td>
+                <td><a href="/employee/delete/<%= emp._id %>">Delete</a></td>
+            </tr>
+        <% }) %>
+
+    </table>
+</body>
+</html>

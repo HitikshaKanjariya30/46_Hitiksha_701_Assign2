@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h2>User Details</h2>
+
+    <table border="1">
+        <tr><th>field</th><th>value</th></tr>
+        <tr>
+            <td>Username</td>
+            <td><%= formData.username %></td>
+        </tr>
+        <tr>
+            <td>Email</td>
+            <td><%= formData.email %></td>
+        </tr>
+        <tr>
+            <td>Gender</td>
+            <td><%= formData.gender %></td>
+        </tr>
+        <tr>
+            <td>Hobbies</td>
+            <td><%= Array.isArray(formData.hobbies) ? formData.hobbies.join(', ') : formData.hobbies %></td>
+        </tr>
+        <tr>
+            <td>Uploaded Profile pic</td>
+            <td><img src="/<%= profilePicPath %>" alt="Profile Picture" width="100">
+            </td>
+        </tr>
+        <tr>
+            <td>Uploaded Other pics</td>
+            <td>   <% otherPicsPaths.forEach(function(pic) { %>
+                <img src="/<%= pic %>" alt="Other Picture" width="100">
+                <% }); %>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

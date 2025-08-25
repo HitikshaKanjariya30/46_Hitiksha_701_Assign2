@@ -1,0 +1,38 @@
+<form id="leaveForm">
+  <input type="date" id="date" required>
+  <input type="text" id="reason" placeholder="Reason" required>
+  <button type="submit">Apply Leave</button>
+</form>
+<div id="leaves"></div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$("#leaveForm").submit(function(e){
+    e.preventDefault();
+    $.ajax({
+        url:"/leave",
+        method:"POST",
+        headers:{Authorization: "Bearer " + localStorage.getItem("token")},
+        data:{date:$("#date").val(), reason:$("#reason").val()},
+        success:function(res){
+            alert("Leave applied!");
+            loadLeaves();
+        }
+    });
+});
+
+function loadLeaves(){
+    $.ajax({
+        url:"/leave",
+        headers:{Authorization: "Bearer " + localStorage.getItem("token")},
+        success:function(leaves){
+            $("#leaves").html("");
+            leaves.forEach(l=>{
+                $("#leaves").append(`<p>${l.date} - ${l.reason} - ${l.status}</p>`);
+            });
+        }
+    });
+}
+
+$(function(){ loadLeaves(); });
+</script>

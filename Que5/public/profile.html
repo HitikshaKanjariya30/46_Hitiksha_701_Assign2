@@ -1,0 +1,24 @@
+<div id="profile"></div>
+<a href="leave.html">Apply Leave</a>
+<button onclick="logout()">Logout</button>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(function(){
+    $.ajax({
+        url:"/profile",
+        headers:{Authorization: "Bearer " + localStorage.getItem("token")},
+        success:function(data){
+            $("#profile").html("Welcome " + data.name + ", Salary: " + data.salary);
+        },
+        error:function(){
+            alert("Not authorized");
+        }
+    });
+});
+
+function logout(){
+    localStorage.removeItem("token");
+    window.location.href = "login.html";
+}
+</script>

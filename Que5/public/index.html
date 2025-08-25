@@ -1,0 +1,183 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Employee Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; }
+    .card { border:1px solid #ddd; padding:16px; border-radius:8px; margin-bottom:16px; }
+    .hidden { display:none; }
+    input, button, select { padding:8px; margin:6px 0; }
+    table { width:100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border:1px solid #ccc; padding:8px; text-align:left; }
+  </style>
+</head>
+<body>
+
+  <h2>Employee Portal</h2>
+
+  <!-- LOGIN -->
+  <div id="loginCard" class="card">
+    <h3>Login</h3>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" required><br>
+      <input type="password" id="loginPassword" placeholder="Password" required><br>
+      <button type="submit">Login</button>
+      <div id="loginMsg" style="color:red;"></div>
+    </form>
+  </div>
+
+  <!-- APP (Profile + Leaves) -->
+  <div id="appCard" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3>Welcome, <span id="empName"></span></h3>
+        <button id="btnLogout">Logout</button>
+      </div>
+      <p><b>EmpID:</b> <span id="empId"></span></p>
+      <p><b>Email:</b> <span id="empEmail"></span></p>
+      <p><b>Salary:</b> ₹<span id="empSalary"></span></p>
+    </div>
+
+    <div class="card">
+      <h3>Apply for Leave</h3>
+      <form id="leaveForm">
+        <label>Date:</label><br>
+        <input type="date" id="leaveDate" required><br>
+        <label>Reason:</label><br>
+        <input type="text" id="leaveReason" placeholder="Reason" required><br>
+        <button type="submit">Submit</button>
+        <div id="leaveMsg" style="color:green;"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>My Leaves</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Reason</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="leavesTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+const API = ''; // same origin (http://localhost:3000)
+const tokenKey = 'emp_token';
+
+function show(el){ el.classList.remove('hidden'); }
+function hide(el){ el.classList.add('hidden'); }
+
+async function api(path, method='GET', data=null){
+  const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+  const token = localStorage.getItem(tokenKey);
+  if(token) headers['Authorization'] = 'Bearer ' + token;
+
+  const body = data ? new URLSearchParams(data) : undefined;
+
+  const res = await fetch(API + path, { method, headers, body });
+  if(!res.ok){
+    const text = await res.text();
+    throw new Error(text || res.statusText);
+  }
+  return res.json();
+}
+
+// ----- Login -----
+const loginForm = document.getElementById('loginForm');
+const loginCard = document.getElementById('loginCard');
+const appCard   = document.getElementById('appCard');
+const loginMsg  = document.getElementById('loginMsg');
+
+loginForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  loginMsg.textContent = '';
+  try{
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const res = await api('/api/emp/login', 'POST', { email, password });
+    localStorage.setItem(tokenKey, res.token);
+    await loadApp();
+  }catch(err){
+    loginMsg.textContent = 'Invalid email or password';
+  }
+});
+
+// ----- Load Profile + Leaves -----
+async function loadApp(){
+  try{
+    const me = await api('/api/emp/me');
+    document.getElementById('empName').textContent = me.name || '';
+    document.getElementById('empId').textContent = me.empId || '';
+    document.getElementById('empEmail').textContent = me.email || '';
+    document.getElementById('empSalary').textContent = me.salary || 0;
+
+    const leaves = await api('/api/emp/leaves');
+    renderLeaves(leaves);
+
+    hide(loginCard);
+    show(appCard);
+  }catch(e){
+    // token missing/expired
+    localStorage.removeItem(tokenKey);
+    show(loginCard);
+    hide(appCard);
+  }
+}
+
+function renderLeaves(leaves){
+  const tbody = document.getElementById('leavesTbody');
+  tbody.innerHTML = '';
+  leaves.forEach(l=>{
+    const tr = document.createElement('tr');
+    const d = new Date(l.date);
+    tr.innerHTML = `
+      <td>${d.toISOString().slice(0,10)}</td>
+      <td>${l.reason}</td>
+      <td>${l.status}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+// ----- Leave form -----
+const leaveForm = document.getElementById('leaveForm');
+const leaveMsg  = document.getElementById('leaveMsg');
+
+leaveForm.addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  leaveMsg.textContent = '';
+  try{
+    const date = document.getElementById('leaveDate').value;
+    const reason = document.getElementById('leaveReason').value.trim();
+    await api('/api/emp/leaves', 'POST', { date, reason });
+    leaveMsg.textContent = 'Leave submitted!';
+    document.getElementById('leaveForm').reset();
+    const leaves = await api('/api/emp/leaves');
+    renderLeaves(leaves);
+  }catch(err){
+    leaveMsg.style.color = 'red';
+    leaveMsg.textContent = 'Error submitting leave';
+  }
+});
+
+// ----- Logout -----
+document.getElementById('btnLogout').addEventListener('click', ()=>{
+  localStorage.removeItem(tokenKey);
+  show(loginCard);
+  hide(appCard);
+});
+
+// Auto-load if token exists
+if(localStorage.getItem(tokenKey)){
+  loadApp();
+}
+</script>
+</body>
+</html>

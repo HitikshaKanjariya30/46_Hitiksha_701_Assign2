@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee</title>
+</head>
+<body>
+    <h2>Edit Employee</h2>
+    <form action="/employee/update/<%= emp._id %>" method="post">
+        <input type="text" name="name" value="<%= emp.name %>" placeholder="Name" required>
+        <input type="email" name="email" value="<%= emp.email %>" placeholder="Email" required>
+        <input type="number" name="salary" value="<%= emp.salary %>" placeholder="Base Salary" required>
+        <button type="submit">Update Employee</button>
+    </form>
+</body>
+</html>
